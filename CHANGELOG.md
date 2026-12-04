@@ -2,28 +2,77 @@
 
 版本遵循 SemVer。版本号以 `VERSION` 为唯一来源，构建时同步写入 `BUILD-INFO.json`、README 标题与徽章。
 
-## v0.1.0 — 2026-11-25
+tag 与 `VERSION` 完全一致，**不加 `v` 前缀**。
+
+## 0.1.1 — 2026-12-04
+
+本版合并此前未单独发布的 G 码底座、连续 G 码调用与一致性修复，形成首个同时覆盖宏程序与 G 码的公开框架。
+
+### 新增：G 码底座
+
+- `references/gcode-core.md`：铣床、车床 A/B/C、车铣复合、五轴 G 码格式、动作、同名异功与排错。
+- 车床 A/B/C 全量映射：`G20/G21` vs `G70/G71`、`G70~G78` 循环编号、`G90/G92/G94` 与 `G77/G78/G79`、`G20/G21/G24`。
+- 铣床/车床同名异功完整表：`G50/G70/G71/G73/G74/G76/G83/G84/G87/G88/G90/G92/G94/G98/G99`。
+- 固定循环动作级细节：`G73` vs `G83`、`G84` vs `G74`、`G76/G87/G88/G89`、`G98/G99`。
+- 坐标/刀补/单位：`G10 L2/L10~L13/L50/L51/L5000/L180x`、`G52/G53/G54~G59.9`、`G10.9`、`G70/G71`。
+- 五轴：`G43.4` vs `G43.5`、`G53.1/G53.3/G53.6`、`G68.2/G68.3`、`G10 L5000`。
+- G 码与宏交互：登录 G 码宏、`G65/G66/G67`、`#1000` 还原、`G31` 的 `Q`、G00 Overlap。
+- 典型程序模板与 G 码专项 16 项检查单。
+
+### 新增：连续 G 码调用与宏语法
+
+- `macro-core.md`：宏语法反模式速查表、`[]` 间接寻址语义与 L27 排查顺序。
+- `macro-core.md`：连续 G 码调用标准结构（连续 `#` 变量 → 单 `FOR` → `#[基址+指针]` → `G#变量` → `WAIT()`）。
+- `macro-core.md`：基址规则（首变量号 − 1）、变量放置对照、`#1000`/`#1004` 备份还原。
+- `macro-core.md`：最小改动原则与三条验收用例。
+- `gcode-core.md`：连续 G 码动态调用；高频错误、排错顺序与检查单同步扩充。
+- `change-playbook.md`：连续 G 码调用同步矩阵与 C4 专项检查（7 项）。
+- `SKILL.md`：连续 G 码触发词、语法硬点速查、交付清单同步扩充。
+
+### 变更
+
+- 标题与描述从“宏程序维护框架”扩展为“宏程序与 G 码维护框架”。
+- 原则从五条扩展为六条；新增 G 码专项自检与同步项。
+- `WAIT()`/`SLEEP()` 明确为无参数命令；定时统一指向 `G04 X_`/`G04 P_`。
+- G 码测试判据补充：整圆看圆弧速度参数、转角看转角速度参数，程编 F 必须高于所有组限速上限。
+
+### 修复
+
+- `description` 改为 YAML 块标量，避免 `#/@/R` 被当成注释导致触发词截断。
+- 修正「G/M/O 文件必须逐行一致」的绝对口径：同一实现入口一致，包装层差异逐条说明。
+- 修正「宏文件是 GBK」「参数 value 填 0」等绝对表述，改为按原文件/按参数规格判断。
+- 修正 `change-playbook.md` 常见坑重复编号。
+- 增加按任务取最小集的阅读路径与「已知未展开项」清单。
+
+### 校验
+
+- `SKILL.md` frontmatter 可解析，目录名与 `name` 一致。
+- `references/`、`examples/` 引用完整，Markdown 表格无结构问题。
+- 无绝对路径、内部页面 ID、客户名、零宽字符、BOM。
+- denylist、pageIdScan、absolutePathScan 全部通过。
+
+## 0.1.0 — 2026-11-25
 
 首个公开版本。
 
 ### 新增
 
-- `SKILL.md`：五条原则、L1/L2/L3 能力分级、五步标准工作流、同步项与输出约定
-- `references/macro-core.md`：功能指纹、宏语法与调用、`#`/`@`/`R` 变量空间、扩充参数读取路径、`G31`、控制流、单位与公英制
-- `references/change-playbook.md`：同步矩阵、改动前/中/后检查清单、备份与交付目录
-- `references/l2-access.md`：自有 Wiki/MCP 接入、L2 判定、客户端适配与降级阶梯
-- `examples/example-macro.md`：纯合成对刀宏骨架
-- `VERSION` 与 `BUILD-INFO.json`：版本号与构建校验结果
-- `SANITIZATION-REPORT.md`：公开版脱敏说明与自检记录
+- `SKILL.md`：五条原则、L1/L2/L3 能力分级、五步标准工作流、同步项与输出约定。
+- `references/macro-core.md`：功能指纹、宏语法与调用、`#`/`@`/`R` 变量空间、扩充参数读取路径、`G31`、控制流、单位与公英制。
+- `references/change-playbook.md`：同步矩阵、改动前/中/后检查清单、备份与交付目录。
+- `references/l2-access.md`：自有 Wiki/MCP 接入、L2 判定、客户端适配与降级阶梯。
+- `examples/example-macro.md`：纯合成对刀宏骨架。
+- `VERSION` 与 `BUILD-INFO.json`：版本号与构建校验结果。
+- `SANITIZATION-REPORT.md`：公开版脱敏说明与自检记录。
 
 ### 校验
 
-- `SKILL.md` frontmatter 与目录名一致
-- `references/`、`examples/` 引用完整，Markdown 表格无结构问题
-- 无绝对路径、内部页面 ID、客户名、零宽字符、BOM
-- denylist、pageIdScan、absolutePathScan 全部通过
+- `SKILL.md` frontmatter 与目录名一致。
+- `references/`、`examples/` 引用完整，Markdown 表格无结构问题。
+- 无绝对路径、内部页面 ID、客户名、零宽字符、BOM。
+- denylist、pageIdScan、absolutePathScan 全部通过。
 
 ### 说明
 
-- 公开版只含通用方法与公开语法，不含厂商内部页面、客户项目、参数/报警号表
-- 具体机型规格需接入使用者自有知识源，并在结论中标注能力级别
+- 公开版只含通用方法与公开语法，不含厂商内部页面、客户项目、参数/报警号表。
+- 具体机型规格需接入使用者自有知识源，并在结论中标注能力级别。
